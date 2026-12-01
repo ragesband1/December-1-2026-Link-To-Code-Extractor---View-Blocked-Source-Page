@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link To Code Extractor - View Blocked Source Page</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{background:#0a0a0f;color:white;font-family:Arial}
+.neon{box-shadow:0 0 20px #a855f7}
+pre{white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body class="p-4 max-w-4xl mx-auto">
+
+<h1 class="text-3xl font-bold text-center text-purple-400 mb-2">🔗 LINK TO CODE EXTRACTOR</h1>
+<p class="text-center text-gray-400">Link To View Blocked Extractor Source Page</p>
+
+<!-- TAKE NOTE -->
+<div class="bg-yellow-500/20 border-2 border-yellow-400 p-4 rounded-xl mb-4 mt-4">
+<p class="font-bold text-yellow-300 text-center">⚠️ TAKE NOTE - PLEASE READ!</p>
+<p class="text-sm text-center mt-2">
+Pwede ko lang ma-extract itong codes para sa <b>SARILI KONG WEBSITE</b> na nasa loob ng View Page Source na hindi ko mabuksan.<br>
+<b>BAWAL MAG-HACK</b> kasi cheating yun. <b>NO CODES PLEASE</b> kapag hindi sa'yo.<br>
+<b>BAWAL MAG-RIGHT CLICK at MAKITA VIEW PAGE SOURCE</b> kasi cheat at hack yun.<br>
+<b>BAWAL MAGNAKAW NG WEBSITE NA HINDI SA'YO.</b> That's why it is.
+</p>
+<label class="flex items-center justify-center gap-2 mt-3 cursor-pointer">
+<input id="agree" type="checkbox" class="w-5 h-5"> <span class="text-sm font-bold">Naiintindihan ko. Sarili kong website lang.</span>
+</label>
+</div>
+
+<input id="urlInput" type="text" placeholder="Paste YOUR OWN link dito..." value="https://example.com" class="w-full p-4 rounded-xl bg-zinc-900 border border-purple-500 outline-none mb-3">
+
+<!-- EXAMPLE.COM BUTTONS -->
+<div class="flex gap-2 mb-3">
+<button onclick="tryExample()" class="flex-1 p-3 bg-orange-600 rounded-xl font-bold">🧪 TRY EXAMPLE.COM</button>
+<button onclick="tryBlocked()" class="flex-1 p-3 bg-red-600 rounded-xl font-bold">🚫 TRY BLOCKED PAGE</button>
+</div>
+
+<button onclick="extract()" class="w-full p-4 bg-purple-600 rounded-xl font-bold neon mb-3">EXTRACT CODE 🚀</button>
+
+<div class="flex gap-2 mb-3">
+<button onclick="copyCode()" class="flex-1 p-3 bg-green-600 rounded-xl font-bold">📋 BUTTON 1: COPY CODE</button>
+<button onclick="openNewTab()" class="flex-1 p-3 bg-blue-600 rounded-xl font-bold">🔗 BUTTON 2: OPEN IN NEW TAB</button>
+</div>
+
+<!-- LINK TO VIEW BLOCKED EXTRACTOR SOURCE PAGE -->
+<div class="bg-zinc-900 p-4 rounded-xl border border-purple-500 mb-3 text-center">
+<p class="font-bold text-purple-300 mb-2">🔗 LINK TO VIEW BLOCKED EXTRACTOR SOURCE PAGE</p>
+<a id="blockedLink" href="https://example.com" target="_blank" class="text-blue-400 underline break-all">https://example.com - Click to View Blocked Source Page</a>
+<p class="text-xs text-gray-400 mt-2">Pag naka-block, lalabas: Sorry, the View Page Source is not available.</p>
+<button onclick="viewBlockedSource()" class="mt-2 px-4 py-2 bg-zinc-700 rounded-lg font-bold">VIEW BLOCKED SOURCE PAGE ↗️</button>
+</div>
+
+<p id="status" class="text-center text-yellow-300 mb-2"></p>
+
+<pre id="output" class="bg-black p-4 rounded-xl border border-zinc-700 min-h-[400px] text-xs overflow-auto">Click TRY EXAMPLE.COM para makita kung gumagana...</pre>
+
+<script>
+let currentCode = "";
+let currentUrl = "https://example.com";
+
+function tryExample(){
+  document.getElementById('agree').checked = true;
+  document.getElementById('urlInput').value = 'https://example.com';
+  currentUrl = 'https://example.com';
+  document.getElementById('blockedLink').href = 'https://example.com';
+  document.getElementById('blockedLink').innerText = 'https://example.com - Click to View Blocked Source Page';
+  extract();
+}
+function tryBlocked(){
+  document.getElementById('agree').checked = true;
+  document.getElementById('urlInput').value = 'https://www.google.com';
+  currentUrl = 'https://www.google.com';
+  extract();
+}
+function viewBlockedSource(){
+  let url = document.getElementById('urlInput').value.trim();
+  if(!url) url = 'https://example.com';
+  if(!url.startsWith('http')) url = 'https://' + url;
+  // Link to View Blocked Extractor Source Page - view-source:
+  window.open('view-source:' + url, '_blank');
+  // Kung ayaw mag-open, open normal link
+  setTimeout(()=>{ window.open(url, '_blank'); }, 500);
+}
+async function extract(){
+  if(!document.getElementById('agree').checked){
+    alert('Check mo muna TAKE NOTE!');
+    return;
+  }
+  let url = document.getElementById('urlInput').value.trim();
+  if(!url) return alert('Paste mo muna link!');
+  if(!url.startsWith('http')) url = 'https://' + url;
+  currentUrl = url;
+  document.getElementById('blockedLink').href = url;
+  document.getElementById('blockedLink').innerText = url + ' - Click to View Blocked Source Page';
+  document.getElementById('status').innerText = 'Loading... kinukuha ko na codes...';
+  document.getElementById('output').innerText = 'Loading...';
+  try{
+    let proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    let res = await fetch(proxy);
+    if(!res.ok) throw new Error('blocked');
+    let text = await res.text();
+    if(!text || text.length < 10) throw new Error('empty');
+    if(text.toLowerCase().includes('403 forbidden') || text.toLowerCase().includes('access denied')){
+      throw new Error('blocked');
+    }
+    currentCode = text;
+    document.getElementById('output').innerText = text;
+    document.getElementById('status').innerText = 'OK! Nakuha na! ' + text.length + ' characters. Example.com gumagana!';
+  }catch(e){
+    currentCode = "";
+    document.getElementById('output').innerText = "Sorry, the View Page Source is not available.\n\nThis Link Code Extraction is only for View Page Source links that you cannot open because right click is blocked.\n\nBawal mag-hack. Bawal magnakaw ng website na hindi sa'yo. That's why it is.\n\nLink: " + url + "\n\nPlease use your OWN website link only. No codes please for other people's websites.\n\nTry mo: https://example.com - yan yung test na gumagana!";
+    document.getElementById('status').innerText = 'Sorry, the View Page Source is not available. Try Example.com!';
+  }
+}
+function copyCode(){
+  if(!currentCode) return alert('Sorry, the View Page Source is not available. Click TRY EXAMPLE.COM muna!');
+  navigator.clipboard.writeText(currentCode).then(()=>{
+    document.getElementById('status').innerText = '✅ NA-COPY NA!';
+    alert('NA-COPY NA!');
+  });
+}
+function openNewTab(){
+  if(!currentCode) return alert('Sorry, the View Page Source is not available.');
+  let blob = new Blob([currentCode], {type:'text/html'});
+  let link = URL.createObjectURL(blob);
+  window.open(link, '_blank');
+}
+</script>
+</body>
+</html>
